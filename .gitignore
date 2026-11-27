@@ -1,0 +1,32 @@
+# AI 助手工作数据与记忆（非项目交付内容）
+.workbuddy-ai/
+.workbuddy/
+
+# 分发打包产物（用 release / tag 管理，不进版本库）
+*.zip
+
+# 运行日志
+*.log
+
+# 本机业务配置、认证与环境；已跟踪内容 / Git 历史仍须单独审查。
+/workspace.yaml
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.ssh/
+.venv/
+__pycache__/
+*.py[cod]
+*.deb
+*.tar.gz
+.DS_Store
+Thumbs.db
+
+# Private maintenance material is not part of the public distribution.
+/docs/batch4/
+/docs/archive/
+/docs/finalization/evidence-*/
+/publication-private/
+*.bundle

@@ -1,0 +1,41 @@
+# workspace.yaml.example
+#
+# AI Development Playbook — Workspace 配置示例
+#
+# 使用方法：
+#   1. 复制本文件为 workspace.yaml，放在 Workspace 根目录。
+#   2. 按实际情况修改 product / repositories / defaults。
+#   3. 仓库 URL 只写在本文件中，脚本不会硬编码任何地址。
+#
+# 字段约定（见 standards/workspace-management.md §3）：
+#   product.name       产品名
+#   product.docs_repo  文档仓库名，必须出现在 repositories[].name 中
+#   repositories[].name 仓库名，唯一
+#   repositories[].url  仓库地址
+#   repositories[].path 仓库相对路径（相对 Workspace 根目录，可包含空格；
+#                       先规范化再比较：foo/./bar、foo//bar、foo/bar/ 都等价于 foo/bar；
+#                       规范化后不得重复（如 foo 与 ./foo），也不得互为父子目录（如 foo 与 foo/bar）；
+#                       foo 与 foobar 不算父子；真实位置必须在 Workspace 根内）
+#   defaults.main_branch 默认主分支名（参考信息，脚本不据此切换分支）
+#
+# 注意：以下均为示例地址，请替换为你自己的仓库。
+
+product:
+  name: my-product
+  docs_repo: product-docs
+
+repositories:
+  - name: product-docs
+    url: git@github.com:me/my-product-docs.git
+    path: my-product/product-docs
+
+  - name: backend-user
+    url: git@github.com:me/backend-user.git
+    path: my-product/backend-user
+
+  - name: frontend-web
+    url: git@github.com:me/frontend-web.git
+    path: my-product/frontend-web
+
+defaults:
+  main_branch: main

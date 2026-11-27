@@ -1,0 +1,23 @@
+name: Feature request
+description: 提议有明确范围与验收目标的改进
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决的问题
+      description: "提供脱敏的场景，不要上传业务数据。"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 方案、范围与替代选项
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收目标与未覆盖范围
+    validations:
+      required: true

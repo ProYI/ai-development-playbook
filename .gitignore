@@ -23,6 +23,7 @@ __pycache__/
 *.tar.gz
 .DS_Store
 Thumbs.db
+.idea
 
 # Private maintenance material is not part of the public distribution.
 /docs/batch4/

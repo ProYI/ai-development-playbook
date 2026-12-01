@@ -42,7 +42,28 @@ export PATH="$INSTALL_ROOT/bin:$PATH"
 yq --version
 ```
 
-这里PATH只作用于当前shell。安装到长期用户目录时由用户自行选择，并在新shell再核版本。本项目不修改全局Git、shell启动文件或系统Python。下载/校验失败就停止，不自动换镜像或关闭TLS。
+这里PATH只作用于当前shell。
+安装到长期用户目录时由用户自行选择，并在新shell再核版本。
+```bash
+YQ_BIN="$HOME/.local/bin/yq"
+YQ_TMP=$(mktemp "${TMPDIR:-/tmp}/yq.XXXXXXXX")
+
+curl --fail --silent --show-error --location \
+  --proto '=https' --proto-redir '=https' --connect-timeout 10 --max-time 90 \
+  -o "$YQ_TMP" \
+  https://github.com/mikefarah/yq/releases/download/v4.44.3/yq_linux_amd64
+
+printf '%s  %s\n' \
+a2c097180dd884a8d50c956ee16a9cec070f30a7947cf4ebf87d5f36213e9ed7 \
+"$YQ_TMP" | sha256sum -c -
+
+mkdir -p "$HOME/.local/bin"
+command install -m 0755 "$YQ_TMP" "$YQ_BIN"
+rm -f "$YQ_TMP"
+"$YQ_BIN" --version
+
+```
+本项目不修改全局Git、shell启动文件或系统Python。下载/校验失败就停止，不自动换镜像或关闭TLS。
 
 macOS可参考`brew install yq`，Windows可参考`scoop install yq`并在Git Bash运行；这些是平台安装说明，不是既有原生macOS/Windows实测。官方来源：[mikefarah/yq](https://github.com/mikefarah/yq)。
 

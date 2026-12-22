@@ -119,7 +119,8 @@ description: 正常结束一个 Session——检查 Git 现场与变更、记录
 
 ```bash
 # 所有变量/路径已通过上述检查和用户逐文件授权，以下不是一键自动运行。
-paths=("features/$feature/tasks/$task.md" "features/$feature/sessions/$session.md"        "features/$feature/handoff.md" "features/$feature/decisions.md")
+# feature_dir 形如 features/<group...>/FEATURE-001-<slug>
+paths=("$feature_dir/tasks/$task.md" "$feature_dir/sessions/$session.md" "$feature_dir/handoff.md" "$feature_dir/decisions.md")
 message="docs($feature): close $session"
 git commit --only -m "$message" -- "${paths[@]}"    # 仅新Close且已获Commit授权
 C=$(git rev-parse --verify 'HEAD^{commit}')           # 仅紧接已核实的这个新Commit

@@ -21,8 +21,8 @@
 
 | 概念 | 定义 |
 |---|---|
-| Feature | 完整业务需求或工程改造，目录 `features/FEATURE-NNN/` |
-| Task | 可独立交付的工作包，文件 `features/FEATURE-NNN/tasks/TASK-NNN.md` |
+| Feature | 完整业务需求或工程改造，目录 `features/[<group>/...]FEATURE-NNN-<slug>/`（记为 `<feature-dir>`，`<slug>` 必填，`FEATURE-NNN` 全产品唯一） |
+| Task | 可独立交付的工作包，文件 `<feature-dir>/tasks/TASK-NNN.md` |
 | Subtask | 分配给 Session 执行的具体工作单元，记录在所属 Task 文件的 Subtask 列表中，ID `TASK-NNN-S1` |
 | Owner | 当前认领该 Task 的 Session ID；是临时归属，不是永久归属 |
 | Repository | Task 涉及的代码仓库名，必须与 `workspace.yaml` 中的仓库名一致 |
@@ -209,7 +209,7 @@ Task、Review、Delivery、Handoff 中的测试记录一律使用本集合；报
 
 ## 8. 示例
 
-`features/FEATURE-001/tasks/TASK-001.md` 摘要：
+`features/auth/FEATURE-001-login/tasks/TASK-001.md` 摘要：
 
 ```markdown
 # TASK-001 实现登录 API

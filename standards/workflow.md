@@ -26,10 +26,16 @@
 | 概念 | 定义 |
 |---|---|
 | Workspace | 一个产品对应的工作空间，包含 product-docs 与多个代码仓库（见 `workspace-management.md`） |
-| Feature | 一个完整业务需求或工程改造，对应 `features/FEATURE-NNN/` 目录 |
+| Feature | 一个完整业务需求或工程改造，对应 `features/[<group>/...]FEATURE-NNN-<slug>/` 目录（`<slug>` 必填，`FEATURE-NNN` 全产品唯一） |
 | 阶段产物 | 每个阶段结束时必须存在、可供下一阶段直接使用的文件 |
 
 ID 与日期格式统一见 `docs/glossary.md`。本规范不单独定义第二套 ID 规则。
+
+**多阶段大需求收口约定（`features/` 目录组织）**：
+
+- **单阶段需求**：直接落 `features/<topic>/FEATURE-NNN-<slug>/`（或单层 `features/FEATURE-NNN-<slug>/`）。
+- **从头开始的多阶段大需求（统一收口）**：在需求主题目录 `features/<topic>/` 下直接存放跨阶段整体设计/路线图文档（如 `plan.md`、`design.md`、`adr/`），再按阶段与子步骤拆分 Feature 至 `features/<topic>/<stage>/FEATURE-NNN-<slug>/`（例如 `features/goodday/plan.md`、`features/goodday/design.md` 与 `features/goodday/s1/FEATURE-001-mvp/`）。
+- **保留目录名边界**：`tasks/`、`sessions/`、`reviews/`、`contracts/` 仅用于 `FEATURE-NNN-<slug>/` 内部，不得作为外层分组目录名（`scripts/claim-check.py` 会机械拒绝）。
 
 ---
 
@@ -116,7 +122,7 @@ ID 与日期格式统一见 `docs/glossary.md`。本规范不单独定义第二�
 
 **M 级流程示例（FEATURE-001 用户登录）**：
 
-1. Requirement：写 `features/FEATURE-001/requirement.md`，用户确认验收标准。
+1. Requirement：写 `features/auth/FEATURE-001-login/requirement.md`，用户确认验收标准。
 2. Design：写 `design.md`，确定 backend-user 与 frontend-web 两个仓库分工，跨仓库接口写入 `contracts/login-api.md`，用户确认。
 3. Planning：创建 `tasks/TASK-001.md`（后端登录 API，Repository: backend-user）、`tasks/TASK-002.md`（前端登录页，Repository: frontend-web，依赖 TASK-001）。
 4. Implementation：SESSION-20261118-001 认领 TASK-001 → 开发 → checkpoint 记录 → REVIEW → DONE；SESSION-20261118-002 接 TASK-002。

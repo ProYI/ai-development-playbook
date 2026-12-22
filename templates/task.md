@@ -2,7 +2,7 @@
 
 <!--
 使用说明：
-1. 复制到 features/FEATURE-NNN/tasks/TASK-NNN.md；Subtask 不单独建文件，记录在本文内。
+1. 复制到 features/[<group>/...]FEATURE-NNN-<slug>/tasks/TASK-NNN.md；Subtask 不单独建文件，记录在本文内。
 2. 状态取值与转换规则唯一依据 standards/task-management.md §3，不得自造状态。
 3. Owner 为当前认领本 Task 的 Session ID，临时归属。
 -->

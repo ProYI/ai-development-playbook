@@ -23,7 +23,7 @@
 |---|---|
 | Session | 一次 AI 编码工具的连续工作会话，是执行载体 |
 | Session ID | 格式 `SESSION-YYYYMMDD-NNN`（NNN 为同一日内三位序号） |
-| Session 记录 | 文件 `features/FEATURE-NNN/sessions/SESSION-YYYYMMDD-NNN.md`，每个 Session 独占一份 |
+| Session 记录 | 文件 `features/[<group>/...]FEATURE-NNN-<slug>/sessions/SESSION-YYYYMMDD-NNN.md`，每个 Session 独占一份 |
 | Owner | Session 认领的 Task（见 `task-management.md` 规则 T-08） |
 
 **规则 S-01（ID 唯一性）**：创建 Session 前必须检查产品内所有Feature的 `sessions/` 索引及基本身份记录，保证同一产品内 ID 唯一；不得仅依赖时间戳保证唯一。
@@ -182,7 +182,7 @@ normal-reclaim在任何接管写入之前，显式fetch指定product-docs remote
 
 ## 8. 示例
 
-`features/FEATURE-001/sessions/SESSION-20261118-001.md` 摘要：
+`features/auth/FEATURE-001-login/sessions/SESSION-20261118-001.md` 摘要：
 
 ```markdown
 # SESSION-20261118-001

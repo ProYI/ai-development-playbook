@@ -2,7 +2,7 @@
 
 <!--
 使用说明：
-1. 复制到 features/FEATURE-NNN/handoff.md，全 Feature 唯一一份，追加维护。
+1. 复制到 features/[<group>/...]FEATURE-NNN-<slug>/handoff.md，全 Feature 唯一一份，追加维护。
 2. 结构分两部分：当前现场快照（刷新）+ Transfer 记录（追加，按 TRANSFER-NNN 保留历史）。
 3. Transfer 记录内嵌于本文件，不单独建 Transfer 文件（已确认约束）。
 4. Transfer 状态（PREPARING / COMPLETED）描述交接协议进度；

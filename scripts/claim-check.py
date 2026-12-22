@@ -94,8 +94,63 @@ def basic(repo, sha, path, keys):
     return fields
 
 
-def task(repo, sha, feature, tid):
-    path = f'features/{feature}/tasks/{tid}.md'
+RESERVED_SEGMENTS = {'tasks', 'sessions', 'reviews', 'contracts'}
+GROUP_SEGMENT_RE = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]*')
+FEATURE_DIR_SEGMENT_RE = re.compile(r'(FEATURE-[0-9]{3})-[A-Za-z0-9][A-Za-z0-9._-]*')
+
+
+def parse_feature_dir_from_relpath(path):
+    """Extract (feature_id, feature_dir) from a repo-relative path under features/.
+    Required layout: features/[<group>/...]FEATURE-NNN-<slug>/...
+    No backward compatibility for bare features/FEATURE-NNN/ without slug.
+    """
+    parts = path.split('/')
+    if len(parts) < 3 or parts[0] != 'features':
+        return None
+    feature_idx = None
+    feature_id = None
+    for idx in range(1, len(parts) - 1):
+        seg = parts[idx]
+        m = FEATURE_DIR_SEGMENT_RE.fullmatch(seg)
+        if m:
+            if feature_idx is not None:
+                reject('nested Feature directory rejected: ' + path)
+            feature_idx = idx
+            feature_id = m.group(1)
+        elif feature_idx is None:
+            if re.fullmatch(r'FEATURE-[0-9]{3}', seg):
+                reject('bare Feature directory without slug rejected (expected FEATURE-NNN-<slug>): ' + path)
+            if (seg in RESERVED_SEGMENTS or seg.startswith('FEATURE-')
+                    or not GROUP_SEGMENT_RE.fullmatch(seg)):
+                reject('invalid Feature group path segment: ' + path)
+    if feature_idx is None:
+        return None
+    return feature_id, '/'.join(parts[:feature_idx + 1])
+
+
+def discover_feature_dirs(repo, sha):
+    paths = command(repo, 'ls-tree', '-r', '--name-only', sha, '--', 'features').splitlines()
+    mapping = {}
+    for path in paths:
+        parsed = parse_feature_dir_from_relpath(path)
+        if not parsed:
+            continue
+        fid, fdir = parsed
+        if fid in mapping and mapping[fid] != fdir:
+            reject('duplicate Feature ID across directories: ' + fid)
+        mapping[fid] = fdir
+    return mapping, paths
+
+
+def resolve_feature_dir(repo, sha, feature):
+    mapping, _ = discover_feature_dirs(repo, sha)
+    if feature not in mapping:
+        reject('Feature directory missing or missing required slug (expected features/[<group>/...]FEATURE-NNN-<slug>/): ' + feature)
+    return mapping[feature]
+
+
+def task(repo, sha, feature, fdir, tid):
+    path = f'{fdir}/tasks/{tid}.md'
     row = basic(repo, sha, path, ['Task ID', 'Feature', 'Repository', 'Status',
                                 'Owner', 'Depends On', 'Last Updated'])
     if row['Task ID'] != tid or row['Feature'] != feature:
@@ -108,15 +163,25 @@ def task(repo, sha, feature, tid):
 
 
 def sessions(repo, sha):
-    paths = command(repo, 'ls-tree', '-r', '--name-only', sha, '--', 'features').splitlines()
+    mapping, paths = discover_feature_dirs(repo, sha)
     result = {}
     for path in paths:
         if '/sessions/' not in path or not path.endswith('.md'):
             continue
-        match = re.fullmatch(r'features/(FEATURE-[0-9]{3})/sessions/(SESSION-[0-9]{8}-[0-9]{3})\.md', path)
+        parsed = parse_feature_dir_from_relpath(path)
+        if not parsed:
+            reject('unrecognized Session record path; cannot establish product-wide uniqueness')
+        feature, fdir = parsed
+        if mapping.get(feature) != fdir:
+            reject('Session Feature directory conflict; cannot establish product-wide uniqueness')
+        prefix = fdir + '/sessions/'
+        if not path.startswith(prefix):
+            reject('unrecognized Session record path; cannot establish product-wide uniqueness')
+        tail = path[len(prefix):]
+        match = re.fullmatch(r'(SESSION-[0-9]{8}-[0-9]{3})\.md', tail)
         if not match:
             reject('unrecognized Session record path; cannot establish product-wide uniqueness')
-        feature, sid = match.groups()
+        sid = match.group(1)
         row = basic(repo, sha, path, ['Session ID', 'Feature', 'Current Task',
                     'Owner（执行环境）', 'Status', 'Started', 'Last Updated'])
         if row['Session ID'] != sid or row['Feature'] != feature or sid in result:
@@ -132,7 +197,8 @@ def sessions(repo, sha):
 
 
 def base_check(a, repo, base):
-    row = task(repo, base, a.feature, a.task)
+    fdir = resolve_feature_dir(repo, base, a.feature)
+    row = task(repo, base, a.feature, fdir, a.task)
     if row['Owner'] != a.expected_owner:
         reject('base Task Owner differs from independently checked expected Owner')
     all_sessions = sessions(repo, base)
@@ -150,11 +216,11 @@ def base_check(a, repo, base):
         if not ids or len(ids) != len(set(ids)) or re.search(r'[^\s,，、;；\[\]]', remainder):
             reject('dependency list ambiguous; cannot treat it as satisfied')
         for dep in ids:
-            d = basic(repo, base, f'features/{a.feature}/tasks/{dep}.md',
+            d = basic(repo, base, f'{fdir}/tasks/{dep}.md',
                       ['Task ID', 'Feature', 'Status'])
             if d['Task ID'] != dep or d['Feature'] != a.feature or d['Status'] != 'DONE':
                 reject('dependency not DONE or identity mismatch')
-    return row
+    return row, fdir
 
 
 def candidate_check(a, repo, base):
@@ -167,17 +233,20 @@ def candidate_check(a, repo, base):
     message = command(repo, 'show', '-s', '--format=%s', claim)
     if message != f'docs({a.feature}): claim {a.task} {a.session}':
         reject('claim message identity mismatch')
-    tp = f'features/{a.feature}/tasks/{a.task}.md'
-    sp = f'features/{a.feature}/sessions/{a.session}.md'
-    allowed_extra = {f'features/{a.feature}/{name}.md' for name in ['handoff', 'decisions', 'progress']}
+    before, fdir = base_check(a, repo, base)
+    claim_fdir = resolve_feature_dir(repo, claim, a.feature)
+    if claim_fdir != fdir:
+        reject('claim changed Feature directory path')
+    tp = f'{fdir}/tasks/{a.task}.md'
+    sp = f'{fdir}/sessions/{a.session}.md'
+    allowed_extra = {f'{fdir}/{name}.md' for name in ['handoff', 'decisions', 'progress']}
     if len(a.record) != len(set(a.record)) or not set(a.record) <= allowed_extra:
         reject('claim record allowlist invalid/duplicate; no other Session or arbitrary paths')
     expected = {tp, sp, *a.record}
     changed = command(repo, 'diff-tree', '--no-commit-id', '--name-only', '-r', claim).splitlines()
     if len(changed) != len(set(changed)) or set(changed) != expected:
         reject('claim changed file set differs from precise authorized record list')
-    before = base_check(a, repo, base)
-    after = task(repo, claim, a.feature, a.task)
+    after = task(repo, claim, a.feature, fdir, a.task)
     expected_state = 'IN_PROGRESS' if before['Status'] == 'READY' else before['Status']
     if after['Owner'] != a.session or after['Status'] != expected_state:
         reject('candidate Task Owner/status mismatch')
@@ -188,7 +257,7 @@ def candidate_check(a, repo, base):
     if (s.get('Feature') != a.feature or s.get('Current Task') != a.task or
             s.get('Status') != 'ACTIVE' or s.get('Owner（执行环境）') != a.executor):
         reject('candidate Session identity/execution environment mismatch')
-    return claim, sorted(expected)
+    return claim, sorted(expected), fdir
 
 
 def fresh(a, repo):
@@ -228,7 +297,7 @@ def check(a):
     if a.mode == 'preflight':
         if command(repo, 'rev-parse', 'HEAD') != tip:
             reject('docs HEAD is not the freshly observed authority tip')
-        base_check(a, repo, tip)
+        _, fdir = base_check(a, repo, tip)
         base, claim = tip, None
     else:
         if a.mode == 'verify':
@@ -249,7 +318,7 @@ def check(a):
                 reject('explicit base differs from real claim parent')
             a.base = parents[0]
         base = full_sha(a.base)
-        claim, files = candidate_check(a, repo, base)
+        claim, files, fdir = candidate_check(a, repo, base)
         if a.mode == 'candidate':
             if tip != base or command(repo, 'rev-parse', 'HEAD') != claim:
                 reject('authority base changed or local HEAD is not exact candidate')
@@ -265,7 +334,10 @@ def check(a):
             if p.returncode != 0:
                 reject('claim not contained in current authority tip' if p.returncode == 1
                        else 'ancestry cannot be established', 'FAIL' if p.returncode == 1 else 'UNKNOWN')
-            current = task(repo, tip, a.feature, a.task)
+            tip_fdir = resolve_feature_dir(repo, tip, a.feature)
+            if tip_fdir != fdir:
+                reject('Feature directory changed after claim')
+            current = task(repo, tip, a.feature, tip_fdir, a.task)
             s = sessions(repo, tip)
             own = s.get(a.session, {})
             if (current['Owner'] != a.session or own.get('Status') != 'ACTIVE' or
@@ -278,7 +350,7 @@ def check(a):
                     reject('latest records have another nonterminal Session for same Task')
     return {'status': 'PASS', 'mode': a.mode, 'base_SHA': base, 'claim_SHA': claim,
         'observed_tip': tip, 'remote': a.remote, 'branch': a.branch,
-        'feature': a.feature, 'task': a.task, 'session': a.session, 'executor': a.executor,
+        'feature': a.feature, 'feature_dir': fdir, 'task': a.task, 'session': a.session, 'executor': a.executor,
         'claim_files': files, 'lifecycle_check': 'NOT RUN BY THIS SCRIPT',
         'write_permission': False, 'permission_note': 'Skill must pass all route-specific rules and action authorization; this is mechanical evidence only'}
 

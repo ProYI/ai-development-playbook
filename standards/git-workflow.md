@@ -134,7 +134,7 @@ git push -u origin feature/FEATURE-001-login
 
 # product-docs 仓库
 git checkout -b feature/FEATURE-001-login
-git add features/FEATURE-001/ && git commit -m "docs(FEATURE-001): update API contract"
+git add features/auth/FEATURE-001-login/ && git commit -m "docs(FEATURE-001): update API contract"
 git push -u origin feature/FEATURE-001-login
 ```
 

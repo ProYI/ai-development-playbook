@@ -2,7 +2,7 @@
 
 <!--
 使用说明：
-1. 复制到 features/FEATURE-NNN/sessions/SESSION-YYYYMMDD-NNN.md。
+1. 复制到 features/[<group>/...]FEATURE-NNN-<slug>/sessions/SESSION-YYYYMMDD-NNN.md。
 2. 创建前必须检查 sessions/ 目录已有记录，保证 Session ID 同一产品内唯一
    （standards/session-lifecycle.md 规则 S-01），不得只依赖时间戳。
 3. 每个 Session 独占本文件，不得修改其他 Session 的记录（规则 S-02）。

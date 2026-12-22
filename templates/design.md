@@ -2,7 +2,7 @@
 
 <!--
 使用说明：
-1. 复制到 features/FEATURE-NNN/design.md。
+1. 复制到 features/[<group>/...]FEATURE-NNN-<slug>/design.md。
 2. 【必填】不可留空；【可选】可删除。
 3. 字段与 standards/workflow.md 一致；跨仓库接口契约单独放 contracts/。
 -->

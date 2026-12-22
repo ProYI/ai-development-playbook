@@ -25,7 +25,7 @@
 
 | 概念 | 定义 |
 |---|---|
-| Handoff | `features/FEATURE-NNN/handoff.md`，最新工作现场快照 + 历史 Transfer 记录 |
+| Handoff | `<feature-dir>/handoff.md`（`<feature-dir>` = `features/[<group>/...]FEATURE-NNN-<slug>`），最新工作现场快照 + 历史 Transfer 记录 |
 | Transfer | 一次移交动作，Transfer ID 格式 `TRANSFER-NNN`（Feature 内递增） |
 | Transfer 状态 | `PREPARING`（阶段 A 进行中/中断）/ `COMPLETED`（阶段 B 完成），仅描述交接协议。**只有 2 态**：作废是记录级注解 `- 作废: CANCELLED（…）`，**不是**第三个状态（规则 H-14） |
 | Git Snapshot | Handoff 中按仓库记录 Branch、Commit、Push 状态的表 |
@@ -239,7 +239,7 @@ Transfer 记录结构：
 | P6 | product-docs 行的 Commit 列是**字面量 `SELF`**（不得写 HEAD、短 SHA、自身 SHA、`PENDING` 或占位符） | 停止，改为 `SELF` |
 | P7 | product-docs 行的 Branch 列等于本次 B Commit 将要推送的目标分支 | 停止 |
 | P8 | 本次 B Commit 的**预期 message 字符串**严格等于 `docs(FEATURE-NNN): transfer TRANSFER-NNN completed`（`FEATURE-NNN` / `TRANSFER-NNN` 为本次实际 ID，不得改写、不得附加前后缀） | 停止，纠正 message 后再提交 |
-| P9 | 暂存区文件集合（`git diff --cached --name-status`）**恰好等于允许集合**：`features/FEATURE-NNN/handoff.md`、`features/FEATURE-NNN/tasks/TASK-NNN.md`、`features/FEATURE-NNN/sessions/SESSION-XXX.md`。**不得多、不得少；出现 `D`（删除）或 `R`（重命名）一律不合格**。只检查「三类文件存在」不足以证明「没有混入额外文件」 | 停止，剔除额外文件或补齐缺失文件 |
+| P9 | 暂存区文件集合（`git diff --cached --name-status`）**恰好等于允许集合**：`<feature-dir>/handoff.md`、`<feature-dir>/tasks/TASK-NNN.md`、`<feature-dir>/sessions/SESSION-XXX.md`（`<feature-dir>` = `features/[<group>/...]FEATURE-NNN-<slug>`）。**不得多、不得少；出现 `D`（删除）或 `R`（重命名）一律不合格**。只检查「三类文件存在」不足以证明「没有混入额外文件」 | 停止，剔除额外文件或补齐缺失文件 |
 | P10 | `git ls-files -u` 输出为空（Index 无未解决的 stage 1/2/3 冲突条目） | 停止，先解决冲突再提交 |
 | P11 | 用 `git show :<path>` 读取**暂存区 stage-0 内容**（不是工作区内容）核对：Transfer 记录 Status = COMPLETED，且该记录的 `From` = 原 Session ID。**读取失败（无 stage-0 条目）即视为不通过** | 停止。**必须读暂存区**：工作区已改但忘记 `git add` 时，工作区内容正确而提交内容缺失，只看工作区会漏检 |
 | P12 | 用 `git show :<path>` 读取暂存区 stage-0 内容核对：原 Session Status = TRANSFERRED，Task Owner = `pending-transfer`（或约定接管方） | 停止 |
@@ -296,7 +296,7 @@ Post 结果**不写入 B Commit**（物理上不可能）。写入方式：
 
 `SELF` 的解析必须可复现、可唯一定位，**禁止任何近似替代**（HEAD、最近一次提交、最后修改 `handoff.md` 的提交、时间上最接近的提交）。Resume 校验 5 与 Post-Commit Q8 均使用本流程。
 
-- **S1**：确认远端配置与目标分支（**不假设远端名一定是 `origin`**），用明确 refspec fetch 目标分支，更新本次比较实际使用的 `<remote>/<branch>`。同时**从 Handoff 所在路径推导 `FEATURE_ID`**（`features/FEATURE-NNN/handoff.md` → `FEATURE-NNN`）。
+- **S1**：确认远端配置与目标分支（**不假设远端名一定是 `origin`**），用明确 refspec fetch 目标分支，更新本次比较实际使用的 `<remote>/<branch>`。同时**从 Handoff 所在路径推导 `FEATURE_DIR` 与 `FEATURE_ID`**（`features/[<group>/...]FEATURE-NNN-<slug>/handoff.md` → `FEATURE_DIR` 与 `FEATURE-NNN`）。
 - **S2**：读取 Handoff 中最近 Transfer 记录的 Transfer ID 与 `From`；**核对 `FEATURE_ID` 与 Handoff 所在目录一致**（防止把别的 Feature 的 Transfer 记录当成本 Feature 的）。Branch 必须拆成三条**互不替代**的校验，且失败原因可区分：
   1. **product-docs 行**：Snapshot Branch 必须等于 S1 实际 fetch 的目标分支（对应 P7）。失败 → `s2_product_docs_branch_mismatch`。
   2. **每个代码仓库行**：Snapshot Branch 必须等于**该仓库自己**的 A1 Branch，逐字符一致（对应 P4）。失败 → `s2_repo_branch_mismatch`。
@@ -317,7 +317,7 @@ Post 结果**不写入 B Commit**（物理上不可能）。写入方式：
 
   若 message 中的 Feature ID 与实际不符（例如本 Feature 是 FEATURE-002、message 写的是 FEATURE-001），则**候选数为 0 → STOP**，不得放宽匹配。
 - **S4**：候选数**必须恰好为 1**。0 个 → STOP（报告「无法定位 SELF 承载 Commit」）；≥2 个 → STOP（报告候选 SHA 列表，交用户裁决）。**不得取最新一个凑数**。
-- **S5**：读取该候选 Commit 中的 `features/<FEATURE_ID>/handoff.md`（**路径必须用本次的 FEATURE_ID，不得沿用候选 Commit 里的其他 Feature 路径**）；文件不存在 → STOP（说明命中的是别的 Feature）。核对：Transfer ID 与 S2 一致；该记录 Status = COMPLETED；`From` = 原 Session ID。
+- **S5**：读取该候选 Commit 中的 `<FEATURE_DIR>/handoff.md`（**路径必须用本次推导并确认唯一的 `<FEATURE_DIR>`，不得沿用候选 Commit 里的其他 Feature 路径**）；文件不存在 → STOP（说明命中的是别的 Feature）。核对：Transfer ID 与 S2 一致；该记录 Status = COMPLETED；`From` = 原 Session ID。
 - **S6**：同一 Commit 中读取原 Session 文件，核对 Status = TRANSFERRED；读取 Task 文件核对 Owner = `pending-transfer` 或符合移交预期。
 - **S7**：`git merge-base --is-ancestor <候选SHA> <remote>/<branch>` 成功，证明该 Commit 属于本次 fetch 后的远端目标分支。
 - **S8**：该 Commit 中 Git Snapshot 的 product-docs 行 Commit 值为 `SELF`；代码仓库行为完整 40 位 SHA（自洽检查）。

@@ -42,7 +42,8 @@ description: 将一个 Feature 从需求整理推进到可执行任务规划—�
 
 ## 3. 执行步骤
 
-1. **确定 Feature ID**：在 `product-docs/features/` 下查找已有最大编号，分配 `FEATURE-NNN`，创建目录结构（requirement.md / design.md / decisions.md / issues.md / progress.md / handoff.md / contracts/ / tasks/ / sessions/ / delivery.md，按 Baseline §11）。
+1. **确定 Feature ID 与目录路径**：在 `product-docs/features/` 下递归查找全部已有 `FEATURE-NNN-*` 目录的最大编号，分配全产品唯一的 `FEATURE-NNN`，结合需求主题/阶段分组与可读短名确定 `<feature-dir>` = `features/[<group>/...]FEATURE-NNN-<slug>/`（`<slug>` 必填，例如 `features/billing/s3/FEATURE-001-closeout/`），创建目录结构（requirement.md / design.md / decisions.md / issues.md / progress.md / handoff.md / contracts/ / tasks/ / sessions/ / delivery.md，按 Baseline §11）。
+   - **多阶段大需求统一收口**：若为从头规划的多阶段需求，其跨阶段总计划/总设计（`plan.md`、`design.md`、`adr/`）直接放在主题分组目录 `features/<topic>/` 下，各阶段子需求分别放在 `features/<topic>/<stage>/FEATURE-NNN-<slug>/`；注意 `tasks/`、`sessions/`、`reviews/`、`contracts/` 仅允许位于 `FEATURE-NNN-<slug>/` 内，不得用作外层分组目录名。
 2. **整理需求**：按 `templates/requirement.md` 起草 requirement.md——明确范围内、范围外、验收标准（AC-N，可验证）、涉及仓库、复杂度建议（S/M/L）。复杂度由任务性质决定，不由工具决定（`workflow.md` 规则 W-05：跨仓库至少 M 级）。
 3. **判断复杂度并裁剪流程**：按 `workflow.md` §4 判定 S/M/L，记录判定理由；L 级强制 Approval 阶段，M/S 可合并确认但须留 decisions 记录（规则 W-01）。
 4. **识别涉及仓库**：列出 Task 将涉及的代码仓库名（与 `workspace.yaml` 一致）；跨仓库内容放 product-docs，仓库内部细节留各代码仓库（`git-workflow.md` 规则 G-12）。

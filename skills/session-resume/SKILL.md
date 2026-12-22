@@ -83,7 +83,7 @@ description: 在新 Session 或新电脑上恢复已完成 Transfer 的工作—
 
 `SELF` 必须可复现地唯一定位，**禁止任何近似替代**（HEAD、最近一次提交、最后修改 `handoff.md` 的提交、时间最接近的提交）。
 
-1. **S1** 确认远端配置与目标分支（不假设远端名一定是 `origin`），用明确 refspec fetch，更新本次比较实际使用的 `<remote>/<branch>`；**从 `features/FEATURE-NNN/handoff.md` 路径推导 `FEATURE_ID`**。
+1. **S1** 确认远端配置与目标分支（不假设远端名一定是 `origin`），用明确 refspec fetch，更新本次比较实际使用的 `<remote>/<branch>`；**从 `features/[<group>/...]FEATURE-NNN-<slug>/handoff.md` 路径推导 `FEATURE_DIR` 与 `FEATURE_ID`**。
 2. **S2** 读取最近 Transfer 记录的 Transfer ID、`From`；**同时核对 `FEATURE_ID` 与 Handoff 所在目录一致**。Branch 分三条互不替代的校验：① product-docs 行的 Branch 必须等于 S1 实际 fetch 的目标分支；② 每个代码仓库行的 Branch 必须等于**该仓库自己**的 A1 Branch（逐字符）；③ **不得**拿 product-docs 目标分支与代码仓库 A1 Branch 比较，也不得跨代码仓库借用 Branch。两类失败分别报告 `s2_product_docs_branch_mismatch` / `s2_repo_branch_mismatch`。任一不一致 → STOP。
 3. **S3** 用 `FEATURE_ID` + `TRANSFER_ID` 构造期望 message，**精确相等**枚举候选（`--grep` 只能粗筛；**不得硬编码具体 ID**）：
 
@@ -98,7 +98,7 @@ description: 在新 Session 或新电脑上恢复已完成 Transfer 的工作—
    Feature ID 不符时候选数为 0 → STOP，**不得放宽匹配**。
 
 4. **S4** 候选数**必须恰好为 1**。0 个 → STOP（无法定位）；≥2 个 → STOP（列出候选交用户裁决）。**不得取最新一个**。
-5. **S5** 读该 Commit 的 `features/<FEATURE_ID>/handoff.md`（**路径用本次 FEATURE_ID，不沿用候选里的其他 Feature 路径**；文件不存在 → STOP）：Transfer ID 一致、Status = COMPLETED、`From` = 原 Session ID。
+5. **S5** 读该 Commit 的 `<FEATURE_DIR>/handoff.md`（**路径用本次推导并确认唯一的 `<FEATURE_DIR>`，不沿用候选里的其他 Feature 路径**；文件不存在 → STOP）：Transfer ID 一致、Status = COMPLETED、`From` = 原 Session ID。
 6. **S6** 同 Commit 中原 Session = TRANSFERRED、Task Owner = `pending-transfer` 或符合移交预期。
 7. **S7** `git merge-base --is-ancestor <候选SHA> <remote>/<branch>` 成功。
 8. **S8** 该 Commit 中 product-docs 行 = `SELF`、代码仓库行为完整 40 位 SHA（记录自洽）。

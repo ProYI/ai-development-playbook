@@ -8,7 +8,7 @@
 
 | 实体 | 格式 | 示例 | 记录位置 |
 |---|---|---|---|
-| Feature | `FEATURE-NNN` | FEATURE-001 | features/ 目录名 |
+| Feature | `FEATURE-NNN` | FEATURE-001 | 目录 `features/[<group>/...]FEATURE-NNN-<slug>/`（全产品 `FEATURE-NNN` 唯一，`<slug>` 必填，`<group>` 为 0 层或多层需求主题/阶段分组，如 `billing/s3`） |
 | Task | `TASK-NNN` | TASK-001 | tasks/ 文件 |
 | Subtask | `TASK-NNN-Sn` | TASK-001-S1 | Task 文件内 |
 | Session | `SESSION-YYYYMMDD-NNN` | SESSION-20261118-001 | sessions/ 文件（创建前查重，规则 S-01） |

@@ -175,6 +175,7 @@ bash scripts/workspace-sync.sh   [WORKSPACE_ROOT]
 ```bash
 # 需要 yq v4 在 PATH 中
 bash scripts/tests/run-tests.sh
+python3 scripts/tests/test-claim-check.py
 ```
 
 - 测试全部在临时目录中构造 bare 远端与本地仓库，不触碰真实业务仓库；
@@ -184,7 +185,7 @@ bash scripts/tests/run-tests.sh
 
 ## claim-check.py：认领的只读机械证据（Batch4C）
 
-依赖Python3与Git；不依赖yq解析Markdown，不是测试Runner移植。权威规则是task-management T-17。支持`preflight`、`candidate`、`verify`：明确docs根/已配置remote名/branch/Feature/Task/新Session/执行环境/原Owner；candidate须真实C/父tip，verify可按唯一精确subject独立定位（缺失/多候选不回退HEAD）。正式模板只解析唯一§1基本信息，跨Feature查重ID；检查依赖、文件集合、SHA/branch、fresh包含及当前身份。`--code-repo ROOT BRANCH FULL_SHA`可重复，`--record`只允许明确获准handoff/decisions/progress。
+依赖Python3与Git；不依赖yq解析Markdown，不是测试Runner移植。权威规则是task-management T-17。支持`preflight`、`candidate`、`verify`：明确docs根/已配置remote名/branch/Feature/Task/新Session/执行环境/原Owner；自动在`features/`下按`features/[<group>/...]FEATURE-NNN-<slug>/`（`<slug>`必填、`FEATURE-NNN`全产品唯一）解析目标Feature目录并在输出JSON返回`feature_dir`；candidate须真实C/父tip，verify可按唯一精确subject独立定位（缺失/多候选不回退HEAD）。正式模板只解析唯一§1基本信息，跨Feature查重ID；检查依赖、文件集合、SHA/branch、fresh包含及当前身份。`--code-repo ROOT BRANCH FULL_SHA`可重复，`--record`只允许明确获准handoff/decisions/progress。
 
 ```bash
 python3 scripts/claim-check.py --help

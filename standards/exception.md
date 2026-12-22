@@ -62,7 +62,7 @@ ID 格式：`ISSUE-NNN`、`HOTFIX-NNN`（Feature 内递增）。Blocker：阻塞
 
 **规则 E-06（HOTFIX 与 TASK 的 ID 唯一性与引用）**：
 
-1. HOTFIX Task 与普通 Task 共用 `features/FEATURE-NNN/tasks/` 目录、`templates/task.md` 模板和 Task 状态机（`task-management.md` §3），Repository 字段同样必填。
+1. HOTFIX Task 与普通 Task 共用 `features/[<group>/...]FEATURE-NNN-<slug>/tasks/` 目录、`templates/task.md` 模板和 Task 状态机（`task-management.md` §3），Repository 字段同样必填。
 2. 文件命名：普通 Task 为 `TASK-NNN.md`，Hotfix Task 为 `HOTFIX-NNN.md`；两套前缀字符串不同，天然不冲突，**编号各自独立从 001 递增**（允许 TASK-001 与 HOTFIX-001 并存，二者是不同任务）。
 3. 唯一性范围：同一 Feature 目录内；引用（`Depends On`、commit scope、Review、Handoff）一律使用完整 ID 字符串，禁止缩写为纯数字或混用前缀。
 4. Commit scope 规则同步：`fix(HOTFIX-001): ...` 是合法 scope（`git-workflow.md` 规则 G-03 的 Task/Feature/Hotfix ID 即包含此格式）。

@@ -2,7 +2,7 @@
 
 <!--
 使用说明：
-1. 复制到 features/FEATURE-NNN/delivery.md。
+1. 复制到 features/[<group>/...]FEATURE-NNN-<slug>/delivery.md。
 2. Feature 全部 Task 到 DONE（或明确取消）后填写；由用户最终验收。
 3. 验收结果必须如实：未执行 = NOT RUN，不得记为 PASS（standards/exception.md 规则 E-01）。
 -->

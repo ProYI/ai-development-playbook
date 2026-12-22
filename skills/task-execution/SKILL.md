@@ -24,7 +24,7 @@ description: 执行已分配的 Task/Subtask——读取任务上下文、检查
 ## 2. 输入与上下文
 
 **必须读取**（按需，不扫描全部历史）：
-- 目标 Task 文件 `features/FEATURE-NNN/tasks/TASK-NNN.md`（范围、Repository、Depends On、完成条件）。
+- 目标 Task 文件 `features/[<group>/...]FEATURE-NNN-<slug>/tasks/TASK-NNN.md`（范围、Repository、Depends On、完成条件）。
 - `requirement.md` 的相关 AC（引用编号，不复制原文）。
 - `design.md` 与 `contracts/` 中与本 Task 相关的部分。
 - 最近 `handoff.md`（如存在，核对 Git 现场）。

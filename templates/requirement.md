@@ -2,7 +2,7 @@
 
 <!--
 使用说明：
-1. 复制本模板到 features/FEATURE-NNN/requirement.md 后填写。
+1. 复制本模板到 features/[<group>/...]FEATURE-NNN-<slug>/requirement.md 后填写。
 2. 标注【必填】的字段不可留空；【可选】可删除。
 3. 术语与状态见 docs/glossary.md；本模板字段与 standards/workflow.md 一致。
 -->
